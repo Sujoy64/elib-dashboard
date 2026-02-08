@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,6 +20,13 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const emailRef = React.useRef<HTMLInputElement>(null);
+  const passwordRef = React.useRef<HTMLInputElement>(null);
+  const handleLoginSubmit = () => {
+    const email = emailRef.current?.value;
+    const password = passwordRef.current?.value;
+    console.log({ email, password });
+  }
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -38,6 +46,7 @@ export function LoginForm({
                   type="email"
                   placeholder="m@example.com"
                   required
+                  ref={emailRef}
                 />
               </Field>
               <Field>
@@ -50,13 +59,13 @@ export function LoginForm({
                     Forgot your password?
                   </a>
                 </div>
-                <Input id="password" type="password" required />
+                <Input  id="password" type="password" required ref={passwordRef} />
               </Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button onClick={handleLoginSubmit} type="submit">Login</Button>
 
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="/register">Sign up</a>
+                  Don&apos;t have an account? <a href="/auth/register">Sign up</a>
                 </FieldDescription>
               </Field>
             </FieldGroup>
