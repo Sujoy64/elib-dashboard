@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import {
   Card,
   CardContent,
@@ -16,17 +18,35 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+import { login } from "@/http/api";
+import { LoaderCircle } from "lucide-react";
+
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const navigate = useNavigate();
   const emailRef = React.useRef<HTMLInputElement>(null);
   const passwordRef = React.useRef<HTMLInputElement>(null);
+
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: () => {
+      // Invalidate and refetch
+      console.log("success");
+      navigate("/dashboard/home");
+    },
+  });
+
   const handleLoginSubmit = () => {
     const email = emailRef.current?.value;
     const password = passwordRef.current?.value;
     console.log({ email, password });
-  }
+    if (!email || !password) {
+      return alert("Please enter both email and password");
+    }
+    mutation.mutate({ email, password });
+  };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -35,9 +55,17 @@ export function LoginForm({
           <CardDescription>
             Enter your email below to login to your account
           </CardDescription>
+          {mutation.isPending && (
+            <p className="text-sm text-muted-foreground">Logging in...</p>
+          )}
         </CardHeader>
         <CardContent>
-          <form>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleLoginSubmit();
+            }}
+          >
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -59,13 +87,24 @@ export function LoginForm({
                     Forgot your password?
                   </a>
                 </div>
-                <Input  id="password" type="password" required ref={passwordRef} />
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  ref={passwordRef}
+                />
               </Field>
               <Field>
-                <Button onClick={handleLoginSubmit} type="submit">Login</Button>
+                <Button type="submit" disabled={mutation.isPending}>
+                  {mutation.isPending && (
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  <span>Login</span>
+                </Button>
 
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="/auth/register">Sign up</a>
+                  Don&apos;t have an account?{" "}
+                  <a href="/auth/register">Sign up</a>
                 </FieldDescription>
               </Field>
             </FieldGroup>
