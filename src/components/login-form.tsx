@@ -20,20 +20,24 @@ import { Input } from "@/components/ui/input";
 
 import { login } from "@/http/api";
 import { LoaderCircle } from "lucide-react";
+import useTokenStore from "@/store";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const setToken = useTokenStore((state) => state.setToken);
+
   const emailRef = React.useRef<HTMLInputElement>(null);
   const passwordRef = React.useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
     mutationFn: login,
-    onSuccess: () => {
+    onSuccess: (response) => {
       // Invalidate and refetch
       console.log("success");
+      setToken(response.data.accessToken);
       navigate("/dashboard/home");
     },
   });
