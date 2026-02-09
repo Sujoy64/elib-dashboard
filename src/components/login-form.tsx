@@ -55,8 +55,10 @@ export function LoginForm({
           <CardDescription>
             Enter your email below to login to your account
           </CardDescription>
-          {mutation.isPending && (
-            <p className="text-sm text-muted-foreground">Logging in...</p>
+          {mutation.isError && (
+            <span className="text-sm text-red-500">
+              Login failed. Please try again.
+            </span>
           )}
         </CardHeader>
         <CardContent>

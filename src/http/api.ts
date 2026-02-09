@@ -6,8 +6,12 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
 });
-
 type LoginInput = {
+  email: string;
+  password: string;
+};
+type RegisterInput = {
+  name: string;
   email: string;
   password: string;
 };
@@ -18,6 +22,20 @@ export const login = async ({ email, password }: LoginInput) => {
     return response.data;
   } catch (error) {
     console.error("Login failed:", error);
+    throw error;
+  }
+};
+
+export const register = async ({ name, email, password }: RegisterInput) => {
+  try {
+    const response = await api.post("/users/register", {
+      name,
+      email,
+      password,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Registration failed:", error);
     throw error;
   }
 };
